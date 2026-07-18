@@ -3,20 +3,30 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Campus Recruiting Portal API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: jobs
+    description: Job postings
+  - name: applications
+    description: Job applications
+  - name: analytics
+    description: Analytics and stats
+  - name: users
+    description: Users management
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,373 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login for any role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout current user
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Not authenticated
+
+  /auth/register/student:
+    post:
+      operationId: registerStudent
+      tags: [auth]
+      summary: Register a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentRegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+
+  /auth/register/company:
+    post:
+      operationId: registerCompany
+      tags: [auth]
+      summary: Register a new company
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompanyRegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: List jobs (approved for students, all for admin, own for company)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, APPROVED, REJECTED]
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: location
+          in: query
+          schema:
+            type: string
+        - name: jobType
+          in: query
+          schema:
+            type: string
+        - name: companyName
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: List of jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListResponse"
+
+    post:
+      operationId: createJob
+      tags: [jobs]
+      summary: Create a new job (company only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobInput"
+      responses:
+        "201":
+          description: Job created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/{jobId}:
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: Get job details
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Job details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updateJob
+      tags: [jobs]
+      summary: Update job (company only)
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+    delete:
+      operationId: deleteJob
+      tags: [jobs]
+      summary: Delete job (company or admin)
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+
+  /jobs/{jobId}/approve:
+    patch:
+      operationId: approveJob
+      tags: [jobs]
+      summary: Approve a job (admin only)
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/{jobId}/reject:
+    patch:
+      operationId: rejectJob
+      tags: [jobs]
+      summary: Reject a job (admin only)
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Job"
+
+  /jobs/{jobId}/apply:
+    post:
+      operationId: applyToJob
+      tags: [applications]
+      summary: Student applies to a job
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /jobs/{jobId}/applications:
+    get:
+      operationId: listJobApplications
+      tags: [applications]
+      summary: List applicants for a job (company only)
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of applications with student info
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApplicationDetail"
+
+  /applications:
+    get:
+      operationId: listMyApplications
+      tags: [applications]
+      summary: List student's own applications
+      responses:
+        "200":
+          description: List of applications with job info
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApplicationWithJob"
+
+  /applications/{applicationId}/status:
+    patch:
+      operationId: updateApplicationStatus
+      tags: [applications]
+      summary: Update application status (company selects or rejects)
+      parameters:
+        - name: applicationId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApplicationStatusUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /analytics:
+    get:
+      operationId: getAnalytics
+      tags: [analytics]
+      summary: Get analytics stats (admin only)
+      responses:
+        "200":
+          description: Analytics data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Analytics"
+
+  /students:
+    get:
+      operationId: listStudents
+      tags: [users]
+      summary: List all students (admin only)
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+
+  /companies:
+    get:
+      operationId: listCompanies
+      tags: [users]
+      summary: List all companies (admin only)
+      responses:
+        "200":
+          description: List of companies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Company"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +411,342 @@ components:
       required:
         - status
 
+    AuthUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        role:
+          type: string
+          enum: [student, company, admin]
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        username:
+          type: ["string", "null"]
+      required:
+        - id
+        - role
+        - name
+
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [student, company, admin]
+      required:
+        - email
+        - password
+        - role
+
+    StudentRegisterInput:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - name
+        - email
+        - password
+
+    CompanyRegisterInput:
+      type: object
+      properties:
+        companyName:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - companyName
+        - email
+        - password
+
+    Job:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        eligibility:
+          type: string
+        skills:
+          type: string
+        salary:
+          type: string
+        location:
+          type: string
+        jobType:
+          type: string
+        deadline:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, APPROVED, REJECTED]
+        companyId:
+          type: integer
+        companyName:
+          type: string
+        createdAt:
+          type: string
+        applicationCount:
+          type: ["integer", "null"]
+      required:
+        - id
+        - title
+        - description
+        - eligibility
+        - skills
+        - salary
+        - location
+        - jobType
+        - deadline
+        - status
+        - companyId
+        - companyName
+        - createdAt
+
+    JobInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        eligibility:
+          type: string
+        skills:
+          type: string
+        salary:
+          type: string
+        location:
+          type: string
+        jobType:
+          type: string
+        deadline:
+          type: string
+      required:
+        - title
+        - description
+        - eligibility
+        - skills
+        - salary
+        - location
+        - jobType
+        - deadline
+
+    JobUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        eligibility:
+          type: string
+        skills:
+          type: string
+        salary:
+          type: string
+        location:
+          type: string
+        jobType:
+          type: string
+        deadline:
+          type: string
+
+    JobListResponse:
+      type: object
+      properties:
+        jobs:
+          type: array
+          items:
+            $ref: "#/components/schemas/Job"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - jobs
+        - total
+        - page
+        - limit
+        - totalPages
+
+    Application:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        jobId:
+          type: integer
+        appliedDate:
+          type: string
+        status:
+          type: string
+          enum: [APPLIED, SELECTED, REJECTED]
+      required:
+        - id
+        - studentId
+        - jobId
+        - appliedDate
+        - status
+
+    ApplicationDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+        jobId:
+          type: integer
+        appliedDate:
+          type: string
+        status:
+          type: string
+          enum: [APPLIED, SELECTED, REJECTED]
+        student:
+          $ref: "#/components/schemas/Student"
+      required:
+        - id
+        - jobId
+        - appliedDate
+        - status
+        - student
+
+    ApplicationWithJob:
+      type: object
+      properties:
+        id:
+          type: integer
+        jobId:
+          type: integer
+        appliedDate:
+          type: string
+        status:
+          type: string
+          enum: [APPLIED, SELECTED, REJECTED]
+        job:
+          $ref: "#/components/schemas/Job"
+      required:
+        - id
+        - jobId
+        - appliedDate
+        - status
+        - job
+
+    ApplicationStatusUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [SELECTED, REJECTED]
+      required:
+        - status
+
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+      required:
+        - id
+        - name
+        - email
+
+    Company:
+      type: object
+      properties:
+        id:
+          type: integer
+        companyName:
+          type: string
+        email:
+          type: string
+        jobCount:
+          type: ["integer", "null"]
+      required:
+        - id
+        - companyName
+        - email
+
+    Analytics:
+      type: object
+      properties:
+        totalStudents:
+          type: integer
+        totalCompanies:
+          type: integer
+        totalJobs:
+          type: integer
+        approvedJobs:
+          type: integer
+        pendingJobs:
+          type: integer
+        rejectedJobs:
+          type: integer
+        totalApplications:
+          type: integer
+        applicationsByCompany:
+          type: array
+          items:
+            $ref: "#/components/schemas/CompanyApplicationCount"
+        jobStatusBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatusCount"
+      required:
+        - totalStudents
+        - totalCompanies
+        - totalJobs
+        - approvedJobs
+        - pendingJobs
+        - rejectedJobs
+        - totalApplications
+        - applicationsByCompany
+        - jobStatusBreakdown
+
+    CompanyApplicationCount:
+      type: object
+      properties:
+        companyName:
+          type: string
+        applications:
+          type: integer
+      required:
+        - companyName
+        - applications
+
+    StatusCount:
+      type: object
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+      required:
+        - status
+        - count

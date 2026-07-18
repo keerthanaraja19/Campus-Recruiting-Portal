@@ -1,0 +1,283 @@
+Build a complete full-stack web application called "Campus Recruiting Portal" using:
+
+Frontend:
+- Angular 20
+- Angular Material
+- Responsive UI
+- Professional modern design (blue and white theme)
+
+Backend:
+- Spring Boot 3
+- Java 21
+- Spring Web
+- Spring Data JPA
+- Spring Security (simple role-based login)
+- Maven
+
+Database:
+- MySQL
+
+Project Objective:
+Create a university placement portal where companies post jobs, admins approve them, and students apply for approved jobs.
+
+There are three user roles:
+
+1. Student
+2. Company
+3. Admin
+
+---------------------------------
+STUDENT FEATURES
+---------------------------------
+
+• Register/Login
+• View only approved jobs
+• Search jobs
+• Filter by company, location and job type
+• View complete job details
+• Apply for jobs
+• View applied jobs
+• Application status (Applied/Selected/Rejected)
+
+---------------------------------
+COMPANY FEATURES
+---------------------------------
+
+• Register/Login
+• Dashboard
+• Create Job Posting
+Fields:
+- Job Title
+- Company Name
+- Description
+- Eligibility Criteria
+- Skills Required
+- Location
+- Salary
+- Deadline
+
+• Edit Job
+• Delete Job
+• View Applicants
+
+New jobs should have status:
+PENDING
+
+---------------------------------
+ADMIN FEATURES
+---------------------------------
+
+Admin Dashboard
+
+View:
+- Pending Jobs
+- Approved Jobs
+- Rejected Jobs
+
+Admin can:
+- Approve Job
+- Reject Job
+- Delete Job
+
+Only APPROVED jobs should be visible to students.
+
+---------------------------------
+ANALYTICS DASHBOARD
+---------------------------------
+
+Display cards showing:
+
+Total Companies
+
+Total Students
+
+Total Jobs
+
+Approved Jobs
+
+Pending Jobs
+
+Rejected Jobs
+
+Applications Submitted
+
+Display charts:
+- Applications per Company
+- Job Status Pie Chart
+
+---------------------------------
+DATABASE TABLES
+
+Student
+- id
+- name
+- email
+- password
+
+Company
+- id
+- companyName
+- email
+- password
+
+Admin
+- id
+- username
+- password
+
+Job
+- id
+- title
+- description
+- eligibility
+- skills
+- salary
+- location
+- deadline
+- status
+- companyId
+
+Application
+- id
+- studentId
+- jobId
+- appliedDate
+- status
+
+---------------------------------
+BACKEND REQUIREMENTS
+
+Create REST APIs for:
+
+Authentication
+
+Students
+
+Companies
+
+Jobs
+
+Applications
+
+Analytics
+
+Use layered architecture:
+
+Controller
+
+Service
+
+Repository
+
+Entity
+
+DTO
+
+Exception Handling
+
+Validation
+
+---------------------------------
+FRONTEND PAGES
+
+Landing Page
+
+Login
+
+Register
+
+Student Dashboard
+
+Company Dashboard
+
+Admin Dashboard
+
+Create Job
+
+Edit Job
+
+Job List
+
+Job Details
+
+Applications
+
+Analytics
+
+404 Page
+
+---------------------------------
+UI REQUIREMENTS
+
+Use Angular Material.
+
+Responsive design.
+
+Professional placement portal UI.
+
+Cards for jobs.
+
+Sidebar navigation.
+
+Top navbar.
+
+Pagination.
+
+Snackbars for success/error messages.
+
+Loading spinner.
+
+Form validation.
+
+---------------------------------
+LOGIN
+
+Create demo accounts:
+
+Admin
+username: admin
+password: admin123
+
+Company
+company@test.com
+password: company123
+
+Student
+student@test.com
+password: student123
+
+---------------------------------
+BONUS
+
+Search bar
+
+Sorting
+
+Pagination
+
+Export analytics as PDF
+
+Email notification can be mocked
+
+---------------------------------
+OUTPUT
+
+Generate the complete project with:
+
+Angular frontend
+
+Spring Boot backend
+
+MySQL schema
+
+README
+
+Folder structure
+
+API documentation
+
+Sample SQL data
+
+The project should compile and run without errors.
+
+Code should be clean, modular, and beginner-friendly with comments.
